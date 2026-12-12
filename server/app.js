@@ -3,7 +3,7 @@ import express from "express";
 import cors from "cors";
 import pool from "./db.js";
 import authRoutes from "./routes/auth.js";
-import { requireAuth, requireRole } from "./middleware/auth.js";
+import beatRoutes from "./routes/beats.js";
 
 // Comma-separated list of frontend addresses allowed to call this API
 const allowedOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
@@ -16,12 +16,7 @@ app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);
-
-// Temporary route so we can test role protection before the real
-// producer routes exist (milestone 3 replaces it)
-app.get("/api/producer/ping", requireAuth, requireRole("producer"), (req, res) => {
-  res.json({ message: "producer area", user: req.user });
-});
+app.use("/api/beats", beatRoutes);
 
 app.get("/health", async (req, res) => {
   try {
@@ -31,6 +26,15 @@ app.get("/health", async (req, res) => {
     console.error(err);
     res.status(500).json({ status: "error", message: "Database not reachable" });
   }
+});
+
+// Catches anything a route throws, so clients always get JSON instead of an HTML error page
+app.use((err, req, res, next) => {
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ message: "Request body is not valid JSON" });
+  }
+  console.error(err);
+  res.status(500).json({ message: "Server error" });
 });
 
 export default app;

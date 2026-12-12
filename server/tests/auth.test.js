@@ -111,14 +111,14 @@ test("/me needs a valid token and returns the role", async () => {
 });
 
 test("role protection: anonymous gets 401, buyer gets 403, producer gets 200", async () => {
-  assert.equal((await request("/api/producer/ping")).status, 401);
-  assert.equal((await request("/api/producer/ping", { token: buyerToken })).status, 403);
-  assert.equal((await request("/api/producer/ping", { token: producerToken })).status, 200);
+  assert.equal((await request("/api/beats/mine")).status, 401);
+  assert.equal((await request("/api/beats/mine", { token: buyerToken })).status, 403);
+  assert.equal((await request("/api/beats/mine", { token: producerToken })).status, 200);
 });
 
 test("a forged token claiming the producer role is rejected", async () => {
   const forged = jwt.sign({ id: 1, username: "hacker", role: "producer" }, "not-the-real-secret", {
     expiresIn: "1h",
   });
-  assert.equal((await request("/api/producer/ping", { token: forged })).status, 401);
+  assert.equal((await request("/api/beats/mine", { token: forged })).status, 401);
 });
