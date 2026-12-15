@@ -48,7 +48,7 @@ jobs:
       - name: Run tests
         run: npm test
 
-    client-build:
+  client-build:
     runs-on: ubuntu-latest
 
     defaults:
