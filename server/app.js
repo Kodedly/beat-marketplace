@@ -4,6 +4,7 @@ import cors from "cors";
 import pool from "./db.js";
 import authRoutes from "./routes/auth.js";
 import beatRoutes from "./routes/beats.js";
+import orderRoutes from "./routes/orders.js";
 
 // Comma-separated list of frontend addresses allowed to call this API
 const allowedOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
@@ -17,6 +18,7 @@ app.use(express.json());
 
 app.use("/api/auth", authRoutes);
 app.use("/api/beats", beatRoutes);
+app.use("/api/orders", orderRoutes);
 
 app.get("/health", async (req, res) => {
   try {

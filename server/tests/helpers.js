@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 process.env.NODE_ENV = "test";
 process.env.JWT_SECRET ||= "test-secret-for-tests-only";
 
@@ -44,3 +45,33 @@ export function makeRequest(baseUrl) {
 // Unique names so repeated runs never collide
 export const uniqueName = (prefix) =>
   `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+
+export const validBeat = (overrides = {}) => ({
+  title: "Lagos Nights",
+  genre: "Afrobeats",
+  bpm: 102,
+  priceKobo: 1500000,
+  description: "Smooth Afrobeats instrumental",
+  previewUrl: "https://example.com/preview.mp3",
+  ...overrides,
+});
+
+export async function registerUser(request, prefix, role) {
+  const username = uniqueName(prefix);
+  const res = await request("/api/auth/register", {
+    method: "POST",
+    body: { username, password: "password123", role },
+  });
+  assert.equal(res.status, 201);
+  return { username, token: res.data.token, id: res.data.user.id };
+}
+
+export async function createBeat(request, user, overrides = {}) {
+  const res = await request("/api/beats", {
+    method: "POST",
+    token: user.token,
+    body: validBeat(overrides),
+  });
+  assert.equal(res.status, 201);
+  return res.data.beat;
+}

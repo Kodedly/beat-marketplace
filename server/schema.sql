@@ -41,3 +41,9 @@ CREATE TABLE IF NOT EXISTS order_items (
 
 CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items (order_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lower ON users (lower(username));
+
+ALTER TABLE order_items
+  ADD COLUMN IF NOT EXISTS producer_id INTEGER REFERENCES users(id) ON DELETE SET NULL;
+
+CREATE INDEX IF NOT EXISTS idx_order_items_producer ON order_items (producer_id);
+CREATE INDEX IF NOT EXISTS idx_order_items_beat ON order_items (beat_id);
